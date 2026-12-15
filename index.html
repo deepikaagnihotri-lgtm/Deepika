@@ -2321,69 +2321,29 @@
   protoBar(); paneSwitch(); filterSwitch(); renderAll();
 
   /* =====================================================================
-     Compact prototype bar: four dropdowns and a Hide button.
-     The old buttons stay in the page, out of sight, and the dropdowns press them.
+     No prototype strip above the page. The two filter designs being worked on
+     are switched from a small floating control in the bottom-right corner.
+     The old buttons stay in the page, out of sight, and the switch presses them.
      ===================================================================== */
   (function () {
-    var box = "h-8 w-[132px] rounded border border-solid border-semantic-border-input bg-semantic-bg-primary px-2 text-sm text-semantic-text-primary focus:outline-none focus:ring-2 focus:ring-semantic-border-focus";
-    var opts = function (list) { return list.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + "</option>"; }).join(""); };
-    var pick = function (id, label, attr, list, placeholder) { return '<select id="' + id + '" data-proto="' + attr + '" aria-label="' + label + '" class="' + box + '">' + (placeholder ? '<option value="">' + placeholder + "</option>" : "") + opts(list) + "</select>"; };
-    var label = function (t, el) { return '<label class="flex items-center gap-1.5 text-xs font-semibold text-semantic-text-muted">' + t + el + "</label>"; };
-    var bar = $("#proto-bar");
-    bar.style.display = "none";
-    bar.insertAdjacentHTML("beforebegin", '<div id="proto-compact" class="mb-3 flex flex-wrap items-center justify-end gap-3">' +
-      '<div id="proto-controls" class="mr-auto flex flex-wrap items-center gap-2">' +
-      label("Contacts", pick("p-sc", "Contacts states", "data-sc", SCEN, "Choose a state")) +
-      label("Import and fields", pick("p-sc2", "Import and custom fields", "data-sc", SCEN2, "Choose a state")) +
-      label("Details pane", pick("p-pane", "Details pane design", "data-pv", [["a", "Option A: current"], ["b", "Option B: action view"]])) +
-      label("Filter", pick("p-filter", "Filter design", "data-fswitch", [["3", "Side drawer"], ["4", "Create filters"], ["5", "Inline row"], ["7", "Inline row: chips"], ["8", "Filter popup"], ["9", "Filter panel"]])) +
-      B("ghost", "Try with 7 filters", { size: "sm", attrs: 'id="p-sample"' }) + "</div>" +
-      B("ghost", "Hide controls", { size: "sm", icon: "eye-off", attrs: 'id="p-toggle" aria-expanded="true"' }) + "</div>");
-    $("#p-toggle").addEventListener("click", function (e) {
+    $("#proto-bar").style.display = "none";
+    document.body.insertAdjacentHTML("beforeend", '<div id="p-main-filters" class="fixed bottom-4 right-4 z-[9998] flex items-center gap-2 rounded-lg border border-solid border-semantic-border-layout bg-semantic-bg-primary p-1.5 pl-3 shadow-lg"><span class="text-xs font-semibold text-semantic-text-muted">Filter design</span><div class="flex" role="group" aria-label="Filter design"></div></div>');
+    var grp = $("#p-main-filters [role=group]");
+    function paint() {
+      grp.innerHTML = [["7", "Inline row: chips"], ["8", "Filter popup"]].map(function (o, i) {
+        var on = filterV === o[0];
+        return '<button type="button" data-pmain="' + o[0] + '" aria-pressed="' + on + '" class="h-8 border border-solid px-3 text-sm ' + (i ? "rounded-r -ml-px " : "rounded-l ") + (on ? "relative z-10 border-semantic-primary bg-semantic-primary font-semibold text-semantic-text-inverted" : "border-semantic-border-input bg-semantic-bg-primary text-semantic-text-primary hover:bg-semantic-bg-ui") + '">' + o[1] + "</button>";
+      }).join("");
+    }
+    grp.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-pmain]"); if (!b) return;
       e.stopPropagation();
-      var c = $("#proto-controls"), hide = c.style.display !== "none";
-      c.style.display = hide ? "none" : "";
-      this.setAttribute("aria-expanded", String(!hide));
-      this.innerHTML = '<i data-lucide="' + (hide ? "eye" : "eye-off") + '" class="size-4" aria-hidden="true"></i>' + (hide ? "Show controls" : "Hide controls");
-      icons();
-    });
-    /* the two options being worked on get their own buttons, outside the dropdown */
-    (function () {
-      var sel = $("#p-filter");
-      ["7", "8"].forEach(function (v) { var o = sel.querySelector('option[value="' + v + '"]'); if (o) o.remove(); });
-      var ph = document.createElement("option"); ph.value = ""; ph.textContent = "Choose"; sel.insertBefore(ph, sel.firstChild);
-      sel.previousSibling.textContent = "Other filters";
-      var label = sel.closest("label");
-      label.insertAdjacentHTML("beforebegin", '<div id="p-main-filters" class="flex items-center gap-1.5"><span class="text-xs font-semibold text-semantic-text-muted">Filter</span><div class="flex" role="group" aria-label="Filter design being worked on"></div></div>');
-      var grp = $("#p-main-filters [role=group]");
-      function paint() {
-        grp.innerHTML = [["7", "Inline row: chips"], ["8", "Filter popup"]].map(function (o, i) {
-          var on = filterV === o[0];
-          return '<button type="button" data-pmain="' + o[0] + '" aria-pressed="' + on + '" class="h-8 border border-solid px-3 text-sm ' + (i ? "rounded-r -ml-px " : "rounded-l ") + (on ? "relative z-10 border-semantic-primary bg-semantic-primary font-semibold text-semantic-text-inverted" : "border-semantic-border-input bg-semantic-bg-primary text-semantic-text-primary hover:bg-semantic-bg-ui") + '">' + o[1] + "</button>";
-        }).join("");
-        sel.value = filterV === "7" || filterV === "8" ? "" : filterV;
-      }
-      grp.addEventListener("click", function (e) {
-        var b = e.target.closest("[data-pmain]"); if (!b) return;
-        e.stopPropagation();
-        var t = $('#proto-bar [data-fswitch="' + b.getAttribute("data-pmain") + '"]'); if (t) t.click();
-        paint();
-      });
-      sel.addEventListener("change", function () { setTimeout(paint, 0); });
+      var t = $('#proto-bar [data-fswitch="' + b.getAttribute("data-pmain") + '"]'); if (t) t.click();
       paint();
-    })();
-    $("#p-filter").value = filterV;
-    $("#p-sample").addEventListener("click", function (e) { e.stopPropagation(); $("[data-fsample]").click(); });
-    $("#proto-compact").addEventListener("change", function (e) {
-      var sel = e.target, attr = sel.getAttribute("data-proto"), v = sel.value;
-      if (!attr || !v) return;
-      var target = $("#proto-bar [" + attr + '="' + v + '"]'); if (target) target.click();
-      if (attr === "data-sc") $$('#proto-compact [data-proto="data-sc"]').forEach(function (x) { if (x !== sel) x.value = ""; });
     });
-    icons();
+    paint();
   })();
 })();
 </script>
-
 </body>
 </html>
