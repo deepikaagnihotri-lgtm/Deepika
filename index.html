@@ -1539,9 +1539,10 @@
     if (noValue(r.c)) return d.t + " " + CT[r.c];
     return d.t + (r.c === "is" ? ": " : " " + CT[r.c] + " ") + val;
   }
+  var chipOpens9 = false; /* Filter popup: a chip opens the popup on that filter's row */
   function chip(r, i, editable) {
     return '<span class="' + CHIP + ' border-semantic-border-layout bg-semantic-primary-surface pl-3 pr-1 text-semantic-text-primary">' +
-      (editable ? '<button type="button" data-fx="edit" data-i="' + i + '" class="max-w-[260px] truncate rounded hover:underline">' + esc(chipText(r)) + "</button>" : '<span class="max-w-[260px] truncate">' + esc(chipText(r)) + "</span>") +
+      (chipOpens9 ? '<button type="button" data-r9="edit" data-i9="' + i + '" title="Edit this filter" class="max-w-[260px] truncate rounded hover:underline">' + esc(chipText(r)) + "</button>" : editable ? '<button type="button" data-fx="edit" data-i="' + i + '" class="max-w-[260px] truncate rounded hover:underline">' + esc(chipText(r)) + "</button>" : '<span class="max-w-[260px] truncate">' + esc(chipText(r)) + "</span>") +
       '<button type="button" data-fx="remove" data-i="' + i + '" aria-label="Remove filter ' + esc(chipText(r)) + '" class="flex size-6 items-center justify-center rounded-full text-semantic-text-muted hover:bg-semantic-bg-ui hover:text-semantic-text-primary"><i data-lucide="x" class="size-3.5" aria-hidden="true"></i></button></span>';
   }
   var clearLink = function () { return S.applied.length ? B("link", "Clear all", { size: "sm", attrs: 'data-fx="clear"', cls: "!px-1" }) : ""; };
@@ -1868,14 +1869,47 @@
   var D7 = null, E7 = -1, show7 = true;
   function reset7() { D7 = blank(); E7 = -1; }
   function chip7(r, i) {
-    return '<span class="inline-flex h-8 items-center gap-1 rounded border border-solid pl-3 pr-1 text-sm text-semantic-text-primary ' + (i === E7 ? "border-semantic-primary bg-semantic-primary-surface" : "border-transparent bg-semantic-bg-ui") + '">' +
+    return '<span class="inline-flex h-8 items-center gap-1 rounded border border-solid pl-3 pr-1 text-sm text-semantic-text-primary ' + (i === E7 || (ED7 && ED7.i === i) ? "border-semantic-primary bg-semantic-primary-surface" : "border-transparent bg-semantic-bg-ui") + '">' +
       '<button type="button" data-r7="edit" data-i7="' + i + '" title="Edit this filter" class="max-w-[260px] truncate rounded hover:underline">' + esc(chipText(r)) + "</button>" +
       '<button type="button" data-r7="del" data-i7="' + i + '" aria-label="Remove filter ' + esc(chipText(r)) + '" class="flex size-6 items-center justify-center rounded text-semantic-text-muted hover:text-semantic-text-primary"><i data-lucide="x" class="size-3.5" aria-hidden="true"></i></button></span>';
   }
+  /* Chips stay on one line. Whatever does not fit goes behind "+N more". */
+  var open7 = false;
   function chipLine7() {
     if (!S.applied.length) return "";
-    return '<div class="flex min-w-0 flex-wrap items-center gap-2">' + S.applied.map(chip7).join("") + "</div>";
+    return '<div id="chips7" class="flex min-w-[120px] flex-1 flex-nowrap items-center gap-2">' + S.applied.map(function (r, i) { return '<span data-c7="' + i + '" class="shrink-0">' + chip7(r, i) + "</span>"; }).join("") +
+      '<div id="more7" class="relative shrink-0" hidden><button type="button" data-r7="more" aria-expanded="' + open7 + '" class="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded border border-solid border-semantic-border-layout bg-semantic-bg-primary px-3 text-sm font-semibold text-semantic-text-primary hover:bg-semantic-bg-ui"><span data-more7></span><i data-lucide="' + (open7 ? "chevron-up" : "chevron-down") + '" class="size-4 shrink-0" aria-hidden="true"></i></button>' +
+      '<div data-pop7 class="' + POP + ' w-[320px] p-2" hidden></div></div></div>';
   }
+  function fit7() {
+    var box = document.getElementById("chips7"); if (!box) return;
+    var items = [].slice.call(box.querySelectorAll("[data-c7]")), more = document.getElementById("more7"), n = items.length, k = n;
+    var pop = more.querySelector("[data-pop7]");
+    pop.hidden = true; /* measure without the popover, which would widen the row */
+    items.forEach(function (x) { x.hidden = false; });
+    more.hidden = true;
+    if (box.scrollWidth > box.clientWidth) {
+      more.hidden = false;
+      while (k > 0) {
+        k--; items[k].hidden = true;
+        more.querySelector("[data-more7]").textContent = k ? "+" + (n - k) + " more" : n + (n === 1 ? " filter" : " filters");
+        if (box.scrollWidth <= box.clientWidth) break;
+      }
+    }
+    if (more.hidden) open7 = false;
+    pop.hidden = !open7;
+    if (open7) {
+      pop.innerHTML = '<div class="px-1 pb-2 text-xs font-semibold text-semantic-text-muted">' + n + ' filters applied</div><div class="flex max-h-[260px] flex-col items-start gap-2 overflow-y-auto px-1 pb-1">' + S.applied.slice(k).map(function (r, j) { return chip7(r, j + k); }).join("") + "</div>";
+      icons();
+    }
+  }
+  var refit7 = function () { if (filterV === "7") { fit7(); place7(); } };
+  window.addEventListener("resize", refit7);
+  if (window.ResizeObserver) new ResizeObserver(refit7).observe($("#filters"));
+  document.addEventListener("click", function (e) {
+    if (!open7 || e.target.closest("#more7")) return;
+    open7 = false; fit7();
+  });
   function inputLine7() {
     var n = S.applied.length, editing = E7 > -1;
     if (n >= 10 && !editing) return '<span class="text-xs text-semantic-text-muted">You can add up to 10 filters. Remove one to add another.</span>';
@@ -1892,9 +1926,65 @@
     if (S.view === "empty") { el.innerHTML = ""; return; }
     if (!D7 || E7 >= S.applied.length) reset7();
     var n = S.applied.length;
-    el.innerHTML = '<div class="flex flex-wrap items-start justify-between gap-2"><div class="flex min-w-0 flex-1 flex-col gap-2">' + (show7 ? inputLine7() : "") + chipLine7() + '</div><div class="ml-auto flex items-center gap-2">' + removeAll() +
-      B("outline", show7 ? "Hide filter" : n ? "Show filters (" + n + ")" : "Show filter", { icon: "sliders-horizontal", attrs: 'data-r7="toggle" aria-expanded="' + show7 + '"' }) + "</div></div>";
+    if (ED7 && ED7.i >= n) ED7 = null;
+    var right = '<div class="ml-auto flex shrink-0 items-center gap-2">' + removeAll() +
+      B("outline", show7 ? "Hide filter" : n ? "Show filters (" + n + ")" : "Show filter", { icon: "sliders-horizontal", attrs: 'data-r7="toggle" aria-expanded="' + show7 + '"' }) + "</div>";
+    var chips = chipLine7();
+    el.innerHTML = '<div id="row7" class="relative flex flex-col gap-2">' +
+      (show7
+        ? '<div class="flex flex-wrap items-center gap-2"><div class="min-w-0">' + inputLine7() + "</div>" + right + "</div>" + (chips ? '<div class="flex">' + chips + "</div>" : "")
+        : '<div class="flex items-center gap-2">' + (chips || '<div class="flex-1"></div>') + right + "</div>") +
+      editPop7() + "</div>";
+    fit7(); place7(); setTimeout(refit7, 0);
   };
+  /* Clicking a chip opens "Edit filter" right under it: filter, condition, value, Cancel and Save */
+  var ED7 = null;
+  function editPop7() {
+    if (!ED7) return "";
+    var r = ED7.r;
+    return '<div id="edit7" role="dialog" aria-label="Edit filter" class="absolute z-[9999] flex w-[320px] flex-col gap-3 rounded-lg border border-solid border-semantic-border-layout bg-semantic-bg-primary p-4 shadow-md" style="visibility:hidden">' +
+      '<div class="text-sm font-semibold text-semantic-text-primary">Edit filter</div>' +
+      fieldSelect(r).replace('data-fd="f" data-k="pop"', 'data-e7="f"') +
+      controls(r, 0).split('data-fd="').join('data-e7="') +
+      '<div class="flex justify-end gap-2 pt-1">' + B("ghost", "Cancel", { attrs: 'data-r7="ecancel"' }) + B("default", "Save", { attrs: 'data-r7="esave"' + (complete(r) ? "" : " disabled") }) + "</div></div>";
+  }
+  function place7() {
+    var pop = document.getElementById("edit7"), row = document.getElementById("row7");
+    if (!pop || !row || !ED7) return;
+    var c = row.querySelector('[data-c7="' + ED7.i + '"]');
+    var anchor = c && !c.hidden ? c : document.getElementById("more7");
+    if (!anchor || anchor.hidden) anchor = row;
+    var a = anchor.getBoundingClientRect(), b = row.getBoundingClientRect();
+    var left = Math.max(0, Math.min(a.left - b.left, b.width - pop.offsetWidth));
+    pop.style.left = left + "px";
+    pop.style.top = (a.bottom - b.top + 4) + "px";
+    pop.style.visibility = "";
+  }
+  function save7() {
+    if (!ED7 || !complete(ED7.r)) return;
+    var list = S.applied.map(copyRow);
+    list[ED7.i] = copyRow(ED7.r);
+    ED7 = null; applyList(list);
+  }
+  function changeE7(e) {
+    var el = e.target, part = el.getAttribute && el.getAttribute("data-e7"); if (!part || !ED7) return;
+    var r = ED7.r;
+    if (part === "f") { if (e.type !== "change") return; r.f = el.value; r.c = el.value ? defaultCond(el.value) : ""; r.v = ""; redraw7(); return; }
+    r[part] = el.value;
+    if (part === "c" && e.type === "change") { if (noValue(r.c)) r.v = ""; redraw7(); return; }
+    var b = $('[data-r7="esave"]'); if (b) b.disabled = !complete(r);
+  }
+  document.addEventListener("input", changeE7);
+  document.addEventListener("change", changeE7);
+  document.addEventListener("keydown", function (e) {
+    if (!ED7 || filterV !== "7") return;
+    if (e.key === "Escape") { ED7 = null; redraw7(); }
+    else if (e.key === "Enter" && e.target.getAttribute && e.target.getAttribute("data-e7") === "v") save7();
+  });
+  document.addEventListener("click", function (e) {
+    if (!ED7 || e.target.closest("#edit7") || e.target.closest('[data-r7="edit"]')) return;
+    ED7 = null; redraw7();
+  });
   function redraw7() { renderFilters(); icons(); }
   var focus7 = function () { var x = $('[data-f7="f"]'); if (x) x.focus({ preventScroll: true }); };
   function add7() {
@@ -1906,11 +1996,15 @@
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-r7]"); if (!t || t.disabled) return;
     var a = t.getAttribute("data-r7"), i = +t.getAttribute("data-i7");
+    if (a === "more") { e.stopPropagation(); open7 = !open7; redraw7(); return; }
+    if (a === "edit") open7 = false;
     if (a === "toggle") { show7 = !show7; reset7(); redraw7(); }
     else if (a === "add") add7();
     else if (a === "cancel") { reset7(); redraw7(); }
-    else if (a === "edit") { show7 = true; E7 = i; D7 = copyRow(S.applied[i]); redraw7(); focus7(); }
-    else if (a === "del") { var list = S.applied.filter(function (r, j) { return j !== i; }); reset7(); applyList(list); }
+    else if (a === "edit") { ED7 = { i: i, r: copyRow(S.applied[i]) }; redraw7(); var f = $('[data-e7="f"]'); if (f) f.focus({ preventScroll: true }); }
+    else if (a === "esave") save7();
+    else if (a === "ecancel") { ED7 = null; redraw7(); }
+    else if (a === "del") { ED7 = null; var list = S.applied.filter(function (r, j) { return j !== i; }); reset7(); applyList(list); }
   });
   function change7(e) {
     var el = e.target, part = el.getAttribute && el.getAttribute("data-f7"); if (!part) return;
@@ -1960,11 +2054,27 @@
      Filter popup: one Filter button opens "Where ... And ..." rows,
      with New filter, Reset and Apply underneath.
      ===================================================================== */
-  var P9 = null;
+  var P9 = null, H9 = -1, AT9 = null; /* AT9: what opened the popup ("more" or a chip index); null = Filter button */
+  /* Opened from "+N more" or a chip: the popup sits right under that, not under the Filter button */
+  function place9() {
+    var pop = $("[data-pop9]"); if (!pop || AT9 === null) return;
+    var anchor = AT9 === "more" ? $('#filters [data-r9="more"]') : $('#filters [data-r9="edit"][data-i9="' + AT9 + '"]');
+    if (anchor && AT9 !== "more") anchor = anchor.parentElement;
+    if (!anchor) return;
+    var a = anchor.getBoundingClientRect(), box = pop.offsetParent.getBoundingClientRect(), area = $("#filters").getBoundingClientRect();
+    var left = Math.max(Math.min(a.left, box.right - pop.offsetWidth), area.left);
+    pop.style.right = "auto";
+    pop.style.marginTop = "0";
+    pop.style.left = (left - box.left) + "px";
+    pop.style.top = (a.bottom + 8 - box.top) + "px";
+    var got = pop.getBoundingClientRect(); /* correct for any padding on the offset parent */
+    pop.style.left = (parseFloat(pop.style.left) + left - got.left) + "px";
+    pop.style.top = (parseFloat(pop.style.top) + a.bottom + 8 - got.top) + "px";
+  }
   function canApply9() { return P9.every(function (r) { return !r.f || complete(r); }); }
   function popup9() {
     var rowsHtml = P9.map(function (r, i) {
-      return '<div class="flex items-center gap-2" data-row9="' + i + '"><span class="w-[48px] shrink-0 text-sm text-semantic-text-muted">' + (i ? "And" : "Where") + "</span>" +
+      return '<div class="flex items-center gap-2' + (i === H9 ? " -mx-2 rounded bg-semantic-primary-surface px-2 py-1" : "") + '" data-row9="' + i + '"><span class="w-[48px] shrink-0 text-sm text-semantic-text-muted">' + (i ? "And" : "Where") + "</span>" +
         '<div class="w-[170px] shrink-0">' + fieldSelect(r).replace('data-fd="f" data-k="pop"', 'data-f9="f" data-i9="' + i + '"') + "</div>" +
         '<div class="grid min-w-0 flex-1 grid-cols-2 gap-2">' + controls(r, i).split('data-fd="').join('data-i9="' + i + '" data-f9="') + "</div>" +
         IB("ghost", "trash-2", "Remove this filter", { size: "sm", attrs: 'data-r9="del" data-i9="' + i + '"' }) + "</div>";
@@ -1981,8 +2091,12 @@
     var el = $("#filters"); el.hidden = false;
     if (S.view === "empty") { el.innerHTML = ""; return; }
     var n = S.applied.length;
-    el.innerHTML = '<div class="flex items-start justify-between gap-2"><div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">' + chipsCollapsed() + '</div><div class="relative shrink-0">' +
+    chipOpens9 = true; var chips9 = chipsCollapsed(); chipOpens9 = false;
+    el.innerHTML = '<div class="flex items-start justify-between gap-2"><div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">' + chips9 + '</div><div class="relative shrink-0">' +
       B("outline", n ? "Filter (" + n + ")" : "Filter", { icon: "list-filter", attrs: 'data-r9="toggle" aria-expanded="' + !!P9 + '"' }) + (P9 ? popup9() : "") + "</div></div>";
+    if (!P9) AT9 = null;
+    setTimeout(place9, 0);
+    place9();
   };
   function redraw9() { renderFilters(); icons(); }
   function apply9() {
@@ -1994,7 +2108,10 @@
     if (!t) { if (P9 && !e.target.closest("[data-pop9]")) { P9 = null; redraw9(); } return; }
     if (t.disabled) return;
     var a = t.getAttribute("data-r9"), i = +t.getAttribute("data-i9");
-    if (a === "toggle") { P9 = P9 ? null : S.applied.length ? S.applied.map(copyRow) : [blank()]; redraw9(); }
+    if (a === "more") { FX.open = null; H9 = -1; if (P9 && AT9 === "more") { P9 = null; redraw9(); return; } AT9 = "more"; P9 = S.applied.map(copyRow); redraw9(); var first = $('[data-row9="2"]'); if (first) first.scrollIntoView({ block: "nearest" }); return; }
+    if (a === "edit") { FX.open = null; AT9 = i; P9 = S.applied.map(copyRow); H9 = i; redraw9(); var f = $('[data-row9="' + i + '"] select'); if (f) f.focus({ preventScroll: true }); return; }
+    H9 = -1;
+    if (a === "toggle") { AT9 = null; P9 = P9 ? null : S.applied.length ? S.applied.map(copyRow) : [blank()]; redraw9(); }
     else if (a === "new") { P9.push(blank()); redraw9(); var next = $('[data-row9="' + (P9.length - 1) + '"] select'); if (next) next.focus({ preventScroll: true }); }
     else if (a === "del") { P9.splice(i, 1); if (!P9.length) P9.push(blank()); redraw9(); }
     else if (a === "reset") { P9 = [blank()]; applyList([]); }
@@ -2190,7 +2307,7 @@
     var SHOW = 2, rest = S.applied.slice(SHOW), open = FX.open === "more";
     var h = S.applied.slice(0, SHOW).map(function (r, i) { return chip(r, i, false); }).join("");
     if (rest.length) h += '<div class="relative inline-block">' +
-      '<button type="button" data-fx="more" aria-expanded="' + open + '" aria-label="Show ' + rest.length + ' more filters" class="' + CHIP + ' gap-1 border-semantic-border-layout bg-semantic-bg-primary px-3 font-semibold text-semantic-text-primary hover:bg-semantic-bg-ui">+' + rest.length + ' more<i data-lucide="' + (open ? "chevron-up" : "chevron-down") + '" class="size-4" aria-hidden="true"></i></button>' +
+      '<button type="button" ' + (chipOpens9 ? 'data-r9="more" aria-haspopup="dialog" aria-expanded="' + !!P9 + '" aria-label="Edit all ' + n + ' filters"' : 'data-fx="more" aria-expanded="' + open + '" aria-label="Show ' + rest.length + ' more filters"') + ' class="' + CHIP + ' gap-1 border-semantic-border-layout bg-semantic-bg-primary px-3 font-semibold text-semantic-text-primary hover:bg-semantic-bg-ui">+' + rest.length + ' more<i data-lucide="' + (open ? "chevron-up" : "chevron-down") + '" class="size-4" aria-hidden="true"></i></button>' +
       (open ? '<div data-fxpop class="' + POP + ' z-[9999] w-[300px] p-2"><div class="px-1 pb-2 text-xs font-semibold text-semantic-text-muted">' + n + ' filters applied</div><div class="flex max-h-[260px] flex-col items-start gap-2 overflow-y-auto px-1 pb-1">' +
         rest.map(function (r, j) { return chip(r, j + SHOW, false); }).join("") + "</div></div>" : "") + "</div>";
     return h + clearLink();
