@@ -810,7 +810,7 @@
 
   /* ---------- render: table / empty / error / loading ---------- */
   function tableCols() {
-    return ["NAME", "PHONE NUMBER"].concat(shownPlatforms().map(function (p) { return p.icon("size-4 shrink-0") + p.label.toUpperCase(); }), S.cols.wa ? ["WHATSAPP BSUID"] : [], ["EMAIL ID", "MARKETING OPT IN", "SOURCE", "CHANNEL"]);
+    return ["NAME", "PHONE NUMBER"].concat(shownPlatforms().map(function (p) { return p.label.toUpperCase(); }), S.cols.wa ? ["WHATSAPP BSUID"] : [], ["EMAIL ID", "MARKETING OPT IN", "SOURCE", "CHANNEL"]);
   }
   function theadHTML(cbState) {
     var h = '<thead class="sticky top-0 z-10 bg-[var(--color-neutral-100)] [&_tr]:border-b [&_tr]:border-solid"><tr class="border-b border-solid border-semantic-border-layout transition-colors hover:bg-[var(--color-neutral-50)]/50 data-[state=selected]:bg-semantic-bg-ui"><th class="' + C.th + ' w-10"><div class="flex items-center gap-1">' + (cbState ? checkbox(cbState, "Select all rows on this page", 'data-cb="all"') : "") + "</div></th>";
