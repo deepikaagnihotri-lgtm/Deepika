@@ -259,7 +259,7 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ig-grad" gradientUnits="userSpaceOnUse" x1="2" y1="22" x2="22" y2="2"><stop offset="0%" stop-color="#FEDA75"/><stop offset="30%" stop-color="#FA7E1E"/><stop offset="55%" stop-color="#D62976"/><stop offset="80%" stop-color="#962FBF"/><stop offset="100%" stop-color="#4F5BD5"/></linearGradient></defs></svg>
-<div class="flex h-screen bg-semantic-bg-primary">
+<div class="flex h-screen bg-semantic-bg-grey">
   <div class="relative hidden w-[188px] shrink-0 flex-col bg-semantic-bg-secondary md:flex">
     <div class="flex shrink-0 items-center gap-[5px] px-4 pb-4 pt-3">
       <span class="flex size-[33px] shrink-0 items-center justify-center rounded-[10px] bg-semantic-brand">
@@ -298,11 +298,11 @@
       <button type="button" aria-label="Notifications" class="flex size-8 items-center justify-center rounded text-semantic-text-inverted hover:bg-semantic-primary-highlighted"><i data-lucide="bell" class="size-6" aria-hidden="true"></i></button>
       <button type="button" aria-label="Switch account" class="flex size-8 items-center justify-center rounded text-semantic-text-inverted hover:bg-semantic-primary-highlighted"><i data-lucide="power" class="size-6" aria-hidden="true"></i></button>
     </header>
-    <main class="min-w-0 flex-1 overflow-auto p-4">
+    <main class="min-w-0 flex-1 overflow-auto">
       <!-- Prototype state switcher (not part of the product UI) -->
       <div class="mb-3 flex flex-wrap items-center gap-2" id="proto-bar"></div>
 
-      <div id="page-contacts" class="flex min-h-[calc(100%-44px)] rounded border border-solid border-semantic-border-layout bg-semantic-bg-primary">
+      <div id="page-contacts" class="flex min-h-full bg-semantic-bg-primary">
         <div class="flex min-w-0 flex-1 flex-col">
           <!-- PageHeader -->
           <div class="flex w-full bg-semantic-bg-primary flex-col sm:flex-row sm:flex-wrap sm:gap-y-3 sm:items-center py-4 lg:py-[18px] border-b border-solid border-semantic-border-layout px-5">
@@ -325,7 +325,7 @@
         <!-- Details pane (Panel, 400px) -->
         <aside id="pane" class="sticky top-0 hidden h-[calc(100vh-140px)] shrink-0 self-start flex-col overflow-hidden border-l border-solid border-semantic-border-layout bg-semantic-bg-primary w-[400px]" aria-label="Contact details"></aside>
       </div>
-      <div id="page-fields" style="display:none" class="min-h-[calc(100%-44px)] rounded border border-solid border-semantic-border-layout bg-semantic-bg-primary"></div>
+      <div id="page-fields" style="display:none" class="min-h-full bg-semantic-bg-primary"></div>
     </main>
   </div>
 </div>
@@ -2023,7 +2023,7 @@
   /* =====================================================================
      "Showing X of Y contacts" lives in a thin footer that sticks to the bottom
      ===================================================================== */
-  $("#tablearea").insertAdjacentHTML("afterend", '<div id="count-footer" class="sticky -bottom-4 z-20 -mx-5 -mb-5 border-t border-solid border-semantic-border-layout bg-semantic-bg-primary px-5 py-1.5 text-xs" aria-live="polite"></div>');
+  $("#tablearea").insertAdjacentHTML("afterend", '<div id="count-footer" class="sticky bottom-0 z-20 -mx-5 -mb-5 border-t border-solid border-semantic-border-layout bg-semantic-bg-primary px-5 py-1.5 text-xs" aria-live="polite"></div>');
   var renderResultsBeforeFooter = renderResults;
   renderResults = function () {
     renderResultsBeforeFooter();
@@ -2043,7 +2043,7 @@
     var box = $("#tablearea > div.overflow-auto"), main = $("main"), foot = $("#count-footer");
     if (!box || !main || !box.offsetParent) return;
     var top = box.getBoundingClientRect().top + main.scrollTop;
-    box.style.maxHeight = Math.max(200, window.innerHeight - top - foot.offsetHeight - 4) + "px";
+    box.style.maxHeight = Math.max(200, window.innerHeight - top - foot.offsetHeight - 16) + "px";
   }
   var fitQueued = false;
   var queueFit = function () { if (fitQueued) return; fitQueued = true; setTimeout(function () { fitQueued = false; fitTable(); }, 0); };
