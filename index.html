@@ -256,6 +256,7 @@
     }
   </style>
   <!-- ═══ end setup ═══ -->
+<style>/* sidebar menu still scrolls, without a grey scrollbar strip */#side-nav{scrollbar-width:none}#side-nav::-webkit-scrollbar{display:none}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ig-grad" gradientUnits="userSpaceOnUse" x1="2" y1="22" x2="22" y2="2"><stop offset="0%" stop-color="#FEDA75"/><stop offset="30%" stop-color="#FA7E1E"/><stop offset="55%" stop-color="#D62976"/><stop offset="80%" stop-color="#962FBF"/><stop offset="100%" stop-color="#4F5BD5"/></linearGradient></defs></svg>
@@ -270,7 +271,7 @@
         <span class="truncate text-xs leading-[15px] text-semantic-text-inverted">+91 98332 30771</span>
       </span>
     </div>
-    <nav class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-4 py-1">
+    <nav id="side-nav" class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-4 py-1">
       <button type="button" class="flex h-[33px] shrink-0 items-center justify-start gap-2.5 rounded px-2.5 text-sm text-semantic-primary-selected transition-colors hover:bg-semantic-primary-highlighted"><i data-lucide="house" class="size-3.5 shrink-0" aria-hidden="true"></i><span class="min-w-0 flex-1 truncate text-left">Home</span></button>
       <button type="button" class="flex h-[33px] shrink-0 items-center justify-start gap-2.5 rounded px-2.5 text-sm text-semantic-primary-selected transition-colors hover:bg-semantic-primary-highlighted"><i data-lucide="layout-grid" class="size-3.5 shrink-0" aria-hidden="true"></i><span class="min-w-0 flex-1 truncate text-left">Dashboard</span></button>
       <button type="button" class="flex h-[33px] shrink-0 items-center justify-start gap-2.5 rounded px-2.5 text-sm text-semantic-primary-selected transition-colors hover:bg-semantic-primary-highlighted"><i data-lucide="message-circle-more" class="size-3.5 shrink-0" aria-hidden="true"></i><span class="min-w-0 flex-1 truncate text-left">Chat</span></button>
