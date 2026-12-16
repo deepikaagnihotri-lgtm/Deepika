@@ -1517,7 +1517,7 @@
      Filter design options. "current" is the original builder, unchanged.
      1 = chips, 2 = quick filters, 3 = side drawer
      ===================================================================== */
-  var filterV = "8";
+  var filterV = window.FILTER_ONLY || "8"; /* a single-design share page sets FILTER_ONLY */
   var FX = { open: null, draft: null, idx: -1, drawer: null };
   var renderFiltersCurrent = renderFilters;
   var renderHeaderBase = renderHeader;
@@ -2330,6 +2330,7 @@
      ===================================================================== */
   (function () {
     $("#proto-bar").style.display = "none";
+    if (window.FILTER_ONLY) return; /* single-design page: no switch */
     document.body.insertAdjacentHTML("beforeend", '<div id="p-main-filters" class="fixed bottom-4 right-4 z-[9998] flex items-center gap-2 rounded-lg border border-solid border-semantic-border-layout bg-semantic-bg-primary p-1.5 pl-3 shadow-lg"><span class="text-xs font-semibold text-semantic-text-muted">Filter design</span><div class="flex" role="group" aria-label="Filter design"></div></div>');
     var grp = $("#p-main-filters [role=group]");
     function paint() {
