@@ -2131,7 +2131,7 @@
     var n = S.applied.length;
     chipOpens9 = true; var chips9 = chipsCollapsed(); chipOpens9 = false;
     el.innerHTML = '<div class="flex items-start justify-between gap-2"><div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">' + chips9 + '</div><div class="relative shrink-0">' +
-      B("outline", n ? "Filter (" + n + ")" : "Filter", { icon: "list-filter", attrs: 'data-r9="toggle" aria-expanded="' + !!P9 + '"' }) + (P9 ? popup9() : "") + "</div></div>";
+      B("outline", "Create filter", { icon: "list-filter", attrs: 'data-r9="toggle" aria-expanded="' + !!P9 + '"' }) + (P9 ? popup9() : "") + "</div></div>";
     if (!P9) { AT9 = null; N9 = -1; }
     nudge9(false);
     setTimeout(place9, 0);
