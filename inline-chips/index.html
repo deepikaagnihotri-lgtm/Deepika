@@ -1559,7 +1559,7 @@
   /* field, condition and value controls for one draft row */
   function controls(r, key) {
     var d = fieldOf(r.f), val = "";
-    var opts = function (list, cur, ph) { return '<option value="">' + ph + "</option>" + list.map(function (o) { return '<option value="' + esc(o.v) + '"' + (o.v === cur ? " selected" : "") + ">" + esc(o.t) + "</option>"; }).join(""); };
+    var opts = function (list, cur, ph) { return '<option value="" disabled hidden' + (cur ? "" : " selected") + ">" + ph + "</option>" + list.map(function (o) { return '<option value="' + esc(o.v) + '"' + (o.v === cur ? " selected" : "") + ">" + esc(o.t) + "</option>"; }).join(""); };
     if (!(r.c && noValue(r.c))) val = d && d.kind === "enum"
       ? '<select data-fd="v" data-k="' + key + '" aria-label="Value" class="' + NATIVE + '">' + opts(d.opts, r.v, "Select value") + "</select>"
       : '<input data-fd="v" data-k="' + key + '" aria-label="Value" class="' + NATIVE + '" placeholder="Enter value" value="' + esc(r.v) + '"' + (r.f ? "" : " disabled") + ">";
@@ -1709,7 +1709,7 @@
     if (filterV === "4" && S.applied.length < 10) h += B("dashed", "AND", { size: "sm", icon: "plus", attrs: 'data-fx="create" title="Add another filter"' });
     return h + "</div>";
   }
-  var fieldSelect = function (r) { return '<select data-fd="f" data-k="pop" aria-label="Filter" class="' + NATIVE + '"><option value="">Select filter</option>' + FIELDS.map(function (f) { return '<option value="' + f.v + '"' + (f.v === r.f ? " selected" : "") + ">" + f.t + "</option>"; }).join("") + "</select>"; };
+  var fieldSelect = function (r) { return '<select data-fd="f" data-k="pop" aria-label="Filter" class="' + NATIVE + '"><option value="" disabled hidden' + (r.f ? "" : " selected") + '>Select filter</option>' + FIELDS.map(function (f) { return '<option value="' + f.v + '"' + (f.v === r.f ? " selected" : "") + ">" + f.t + "</option>"; }).join("") + "</select>"; };
   var removeAll = function () { return S.applied.length ? B("outline", "Remove filters", { icon: "x", attrs: 'data-fx="clear"', cls: "!text-semantic-error-primary" }) : ""; };
   var applyBtn = function (label) { return B("default", label, { attrs: 'data-fx="apply-pop"' + (complete(FX.draft) && (FX.idx > -1 || S.applied.length < 10) ? "" : " disabled") }); };
 
@@ -1944,12 +1944,21 @@
   function inputLine7() {
     var n = S.applied.length, editing = E7 > -1;
     if (n >= 10 && !editing) return '<span class="text-xs text-semantic-text-muted">You can add up to 10 filters. Remove one to add another.</span>';
+    if (tip7 === 1 && n !== 1) tip7 = 2; /* the tip is only for the moment after the first filter */
+    var field = fieldSelect(D7).replace('data-fd="f" data-k="pop"', 'data-f7="f"');
+    var below = !n ? '<p class="m-0 mt-1.5 pl-[48px] text-xs text-semantic-text-muted">You can add multiple filters.</p>'
+      : tip7 === 1 ? '<div class="pl-[48px] pt-2"><div role="status" class="relative inline-flex items-center gap-3 rounded-md bg-semantic-primary px-3 py-1.5 text-xs text-semantic-text-inverted">' +
+          '<span class="absolute -top-1 left-6 size-2.5 rotate-45 bg-semantic-primary" aria-hidden="true"></span>Add another filter to narrow down' +
+          '<button type="button" data-r7="tipok" class="font-semibold underline">Got it</button></div></div>'
+      : "";
     return '<div class="flex flex-wrap items-center gap-2">' +
-      '<div class="w-[170px]">' + fieldSelect(D7).replace('data-fd="f" data-k="pop"', 'data-f7="f"') + "</div>" +
+      '<span class="w-[40px] shrink-0 text-right text-sm font-semibold text-semantic-text-muted">' + (n ? "And" : "Where") + "</span>" +
+      '<div class="w-[170px]">' + field + "</div>" +
       '<div class="' + (D7.c && noValue(D7.c) ? "w-[146px]" : "grid w-[300px] max-w-full grid-cols-2 gap-2") + '">' + controls(D7, 0).split('data-fd="').join('data-f7="') + "</div>" +
       B("default", editing ? "Update" : "Apply filter", { size: "sm", attrs: 'data-r7="add"' + (complete(D7) ? "" : " disabled") }) +
-      (editing ? B("ghost", "Cancel", { size: "sm", attrs: 'data-r7="cancel"' }) : "") + "</div>";
+      (editing ? B("ghost", "Cancel", { size: "sm", attrs: 'data-r7="cancel"' }) : "") + "</div>" + below;
   }
+  var tip7 = 0; /* 0 = not shown yet, 1 = showing, 2 = done (shown once per visit) */
   var renderFiltersBeforeChips = renderFilters;
   renderFilters = function () {
     if (filterV !== "7") { D7 = null; renderFiltersBeforeChips(); return; }
@@ -2028,6 +2037,7 @@
     if (!D7 || !complete(D7)) return;
     var list = S.applied.map(copyRow);
     if (E7 > -1) list[E7] = copyRow(D7); else if (list.length < 10) list.push(copyRow(D7));
+    if (tip7 === 0 && list.length === 1) tip7 = 1;
     reset7(); applyList(list); focus7();
   }
   document.addEventListener("click", function (e) {
@@ -2035,6 +2045,7 @@
     var a = t.getAttribute("data-r7"), i = +t.getAttribute("data-i7");
     if (a === "more") { e.stopPropagation(); open7 = !open7; redraw7(); return; }
     if (a === "edit") open7 = false;
+    if (a === "tipok") { tip7 = 2; redraw7(); focus7(); return; }
     if (a === "toggle") { show7 = !show7; reset7(); redraw7(); }
     else if (a === "add") add7();
     else if (a === "cancel") { reset7(); redraw7(); }
