@@ -2365,6 +2365,37 @@
     FX.open = "more"; redrawFilters();
   });
 
+  /* =====================================================================
+     Confirm before removing filters: a chip's x, "Clear all" and "Remove filters"
+     open a small dialog first. Runs in the capture phase so it sees the click first.
+     ===================================================================== */
+  mkDialog("fremove-dialog", "max-w-sm");
+  var PENDING_RM = null;
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest('[data-r7="del"], [data-fx="remove"], [data-fx="clear"]');
+    if (!t || t.disabled || !S.applied.length) return;
+    e.preventDefault(); e.stopPropagation();
+    var one = t.getAttribute("data-fx") !== "clear";
+    var i = one ? +(t.getAttribute("data-i7") || t.getAttribute("data-i")) : -1;
+    if (one && !S.applied[i]) return;
+    PENDING_RM = { one: one, i: i };
+    var n = S.applied.length;
+    $("#fremove-dialog-inner").innerHTML = one
+      ? head("Remove filter?", "\u201c" + esc(chipText(S.applied[i])) + "\u201d will be removed and the contact list will update.") +
+        foot(B("outline", "Cancel", { attrs: "data-dialog-close" }) + B("destructive", "Remove", { attrs: "data-frm-ok" }))
+      : head("Remove all filters?", (n === 1 ? "The filter" : "All " + n + " filters") + " will be removed and you will see all contacts again.") +
+        foot(B("outline", "Cancel", { attrs: "data-dialog-close" }) + B("destructive", "Remove all", { attrs: "data-frm-ok" }));
+    openD("fremove-dialog"); icons();
+    var ok = $("[data-frm-ok]"); if (ok) ok.focus({ preventScroll: true });
+  }, true);
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("[data-frm-ok]") || !PENDING_RM) return;
+    var a = PENDING_RM; PENDING_RM = null;
+    closeD("fremove-dialog");
+    ED7 = null; open7 = false;
+    applyList(a.one ? S.applied.filter(function (r, j) { return j !== a.i; }) : []);
+  });
+
   protoBar(); paneSwitch(); filterSwitch(); renderAll();
 
   /* =====================================================================
