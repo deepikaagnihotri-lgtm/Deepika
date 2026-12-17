@@ -1943,20 +1943,14 @@
   function inputLine7() {
     var n = S.applied.length, editing = E7 > -1;
     if (n >= 10 && !editing) return '<span class="text-xs text-semantic-text-muted">You can add up to 10 filters. Remove one to add another.</span>';
-    if (tip7 === 1 && n !== 1) tip7 = 2; /* the tip is only for the moment after the first filter */
     var field = fieldSelect(D7).replace('data-fd="f" data-k="pop"', 'data-f7="f"');
-    var below = !n ? '<p class="m-0 mt-1.5 text-xs text-semantic-text-muted">You can add multiple filters.</p>'
-      : tip7 === 1 ? '<div class="pt-2"><div role="status" class="relative inline-flex items-center gap-3 rounded-md bg-semantic-primary px-3 py-1.5 text-xs text-semantic-text-inverted">' +
-          '<span class="absolute -top-1 left-6 size-2.5 rotate-45 bg-semantic-primary" aria-hidden="true"></span>Add another filter to narrow down' +
-          '<button type="button" data-r7="tipok" class="font-semibold underline">Got it</button></div></div>'
-      : "";
+    var below = !n ? '<p class="m-0 mt-1.5 text-xs text-semantic-text-muted">You can add multiple filters.</p>' : "";
     return '<div class="flex flex-wrap items-center gap-2">' +
       '<div class="w-[170px]">' + field + "</div>" +
       '<div class="' + (D7.c && noValue(D7.c) ? "w-[146px]" : "grid w-[300px] max-w-full grid-cols-2 gap-2") + '">' + controls(D7, 0).split('data-fd="').join('data-f7="') + "</div>" +
       B("default", editing ? "Update" : "Apply filter", { size: "sm", attrs: 'data-r7="add"' + (complete(D7) ? "" : " disabled") }) +
       (editing ? B("ghost", "Cancel", { size: "sm", attrs: 'data-r7="cancel"' }) : "") + "</div>" + below;
   }
-  var tip7 = 0; /* 0 = not shown yet, 1 = showing, 2 = done (shown once per visit) */
   var renderFiltersBeforeChips = renderFilters;
   renderFilters = function () {
     if (filterV !== "7") { D7 = null; renderFiltersBeforeChips(); return; }
@@ -2035,7 +2029,6 @@
     if (!D7 || !complete(D7)) return;
     var list = S.applied.map(copyRow);
     if (E7 > -1) list[E7] = copyRow(D7); else if (list.length < 10) list.push(copyRow(D7));
-    if (tip7 === 0 && list.length === 1) tip7 = 1;
     reset7(); applyList(list); focus7();
   }
   document.addEventListener("click", function (e) {
@@ -2043,7 +2036,6 @@
     var a = t.getAttribute("data-r7"), i = +t.getAttribute("data-i7");
     if (a === "more") { e.stopPropagation(); open7 = !open7; redraw7(); return; }
     if (a === "edit") open7 = false;
-    if (a === "tipok") { tip7 = 2; redraw7(); focus7(); return; }
     if (a === "toggle") { show7 = !show7; reset7(); redraw7(); }
     else if (a === "add") add7();
     else if (a === "cancel") { reset7(); redraw7(); }
