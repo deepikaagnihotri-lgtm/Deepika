@@ -2489,8 +2489,12 @@
       if (st.add) { var menu = el.querySelector("[data-popover-content]"); if (menu && !menu.hidden) { var m = menu.getBoundingClientRect(); r = { left: Math.min(r.left, m.left), top: r.top, right: Math.max(r.right, m.right), bottom: Math.max(r.bottom, m.bottom) }; } }
       if (st.col) { var box = $("#tablearea > div.overflow-auto").getBoundingClientRect(); r = { left: Math.max(r.left, box.left), top: r.top, right: Math.min(r.right, box.right), bottom: Math.min(box.bottom, r.top + 220) }; }
     }
-    if (!r) { spot.style.cssText = "left:50%;top:40%;width:0;height:0"; }
-    else { var pad = 6; spot.style.cssText = "left:" + (r.left - pad) + "px;top:" + (r.top - pad) + "px;width:" + (r.right - r.left + pad * 2) + "px;height:" + (r.bottom - r.top + pad * 2) + "px"; }
+    var holes = [], hole = function (q, pad) { holes.push('<rect x="' + (q.left - pad) + '" y="' + (q.top - pad) + '" width="' + (q.right - q.left + pad * 2) + '" height="' + (q.bottom - q.top + pad * 2) + '" rx="8" fill="black"></rect>'); };
+    if (el && st.add) {
+      hole(el.getBoundingClientRect(), 4);
+      var mm = el.querySelector('[data-popover-content] [role="menu"]'); if (mm && mm.offsetParent) hole(mm.getBoundingClientRect(), 4);
+    } else if (r) hole(r, 6);
+    $("#tour-holes").innerHTML = holes.join("");
     var cw = card.offsetWidth, ch = card.offsetHeight, vw = window.innerWidth, vh = window.innerHeight, x, y;
     if (!r) { x = (vw - cw) / 2; y = (vh - ch) / 2; }
     else if (st.pane) { x = r.left - cw - 16; y = r.top + 60; if (x < 12) { x = r.left + 16; } }
@@ -2514,7 +2518,8 @@
   function tourStart() {
     if (!$("#tour-layer")) {
       document.body.insertAdjacentHTML("beforeend", '<div id="tour-layer" class="fixed inset-0 z-[10001]">' +
-        '<div id="tour-spot" class="pointer-events-none fixed rounded-lg shadow-[0_0_0_9999px_rgba(0,0,0,0.45)] transition-all duration-200"></div>' +
+        '<svg id="tour-dim" class="pointer-events-none fixed inset-0 h-full w-full" aria-hidden="true"><defs><mask id="tour-mask"><rect width="100%" height="100%" fill="white"></rect><g id="tour-holes"></g></mask></defs><rect width="100%" height="100%" fill="rgba(0,0,0,0.45)" mask="url(#tour-mask)"></rect></svg>' +
+        '<div id="tour-spot" hidden></div>' +
         '<div id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" class="fixed w-[320px] rounded-lg border border-solid border-semantic-border-layout bg-semantic-bg-primary p-4 shadow-lg"></div></div>');
     }
     $("#tour-layer").hidden = false;
