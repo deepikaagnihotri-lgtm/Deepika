@@ -327,6 +327,7 @@
                 <div class="flex h-auto min-h-0 items-center gap-2">
                   <h1 class="m-0 text-lg font-semibold leading-normal text-semantic-text-primary truncate">Manage Contacts</h1>
                   <span class="flex-shrink-0" id="total-badge"></span>
+                  <button type="button" id="tour-btn" class="inline-flex h-7 shrink-0 items-center gap-1.5 rounded px-2 text-sm font-semibold text-semantic-text-secondary hover:bg-semantic-bg-ui"><i data-lucide="sparkles" class="size-4 text-[#2DBBC9]" aria-hidden="true"></i>What's new</button>
                 </div>
               </div>
             </div>
@@ -829,11 +830,22 @@
 
   /* ---------- render: table / empty / error / loading ---------- */
   function tableCols() {
-    return ["NAME", "PHONE NUMBER"].concat(shownPlatforms().map(function (p) { return p.label.toUpperCase(); }), S.cols.wa ? ["WHATSAPP BSUID"] : [], ["EMAIL ID", "MARKETING OPT IN", "SOURCE", "CHANNEL"]);
+    return ["NAME", "PHONE NUMBER"].concat(S.cols.wa ? ["WHATSAPP BSUID"] : [], shownPlatforms().map(function (p) { return p.label.toUpperCase(); }), ["EMAIL ID", "MARKETING OPT IN", "SOURCE", "CHANNEL"]);
+  }
+  /* new columns get an info icon with a short explanation */
+  var COLINFO = {
+    "WHATSAPP BSUID": "New column. The WhatsApp ID for this contact. A contact can have one for each of your WhatsApp numbers.",
+    "SOURCE": "New column. Where this contact came from, like Manual entry, Imported, API or Chat.",
+    "CHANNEL": "New column. The channels this contact has reached you on: WhatsApp, Call, Facebook or Instagram."
+  };
+  function infoTip(text) {
+    return '<span class="relative inline-flex" data-tooltip><span tabindex="0" aria-label="' + esc(text) + '" class="inline-flex cursor-help rounded text-semantic-text-muted hover:text-semantic-text-primary"><i data-lucide="info" class="size-3.5" aria-hidden="true"></i></span>' +
+      '<div class="pointer-events-none absolute right-0 top-full z-[9999] mt-2 w-[240px] whitespace-normal text-left text-xs font-normal normal-case" data-tooltip-content hidden>' +
+      '<div class="rounded-md bg-semantic-primary px-3 py-2 leading-normal text-semantic-text-inverted shadow-md">' + text + "</div></div></span>";
   }
   function theadHTML(cbState) {
     var h = '<thead class="sticky top-0 z-10 bg-[var(--color-neutral-100)] [&_tr]:border-b [&_tr]:border-solid"><tr class="border-b border-solid border-semantic-border-layout transition-colors hover:bg-[var(--color-neutral-50)]/50 data-[state=selected]:bg-semantic-bg-ui"><th class="' + C.th + ' w-10"><div class="flex items-center gap-1">' + (cbState ? checkbox(cbState, "Select all rows on this page", 'data-cb="all"') : "") + "</div></th>";
-    tableCols().forEach(function (t) { h += '<th class="' + C.th + '"><div class="flex items-center gap-1">' + t + "</div></th>"; });
+    tableCols().forEach(function (t) { h += '<th class="' + C.th + '"' + (COLINFO[t] ? ' data-newcol="' + t + '"' : "") + '><div class="flex items-center gap-1">' + t + (COLINFO[t] ? infoTip(COLINFO[t]) : "") + "</div></th>"; });
     return h + '<th class="h-12 px-4 align-middle font-semibold text-semantic-text-muted text-sm text-right"><div class="flex items-center gap-1 justify-end"><span class="sr-only">Actions</span></div></th></tr></thead>';
   }
   var TABLE_OPEN = '<div class="relative w-full overflow-auto max-h-[calc(100vh-240px)] min-h-[200px] rounded-lg border border-solid border-semantic-border-layout"><table class="w-full caption-bottom text-sm [&_td]:py-1.5 [&_th]:py-2 [&_th]:!h-10 [&_th]:whitespace-nowrap [&_td]:whitespace-nowrap">';
@@ -848,8 +860,8 @@
     h += '<td class="' + C.td + ' w-10">' + checkbox(checked ? "checked" : "unchecked", "Select " + esc(c.name), 'data-cb="' + c.id + '"') + "</td>";
     h += '<td class="' + C.td + '"><div class="flex items-center gap-2">' + (c.ph ? '<span class="text-semantic-text-muted">USER</span>' : '<div class="max-w-[150px] truncate">' + esc(c.name) + "</div>") + (paneV === "b" ? nameIcons(c) : "") + "</div></td>";
     h += '<td class="' + C.td + '">' + phone + "</td>";
-    shownPlatforms().forEach(function (p) { h += '<td class="' + C.td + '">' + handleCell(c, p) + "</td>"; });
     if (S.cols.wa) h += '<td class="' + C.td + '">' + bs + "</td>";
+    shownPlatforms().forEach(function (p) { h += '<td class="' + C.td + '">' + handleCell(c, p) + "</td>"; });
 
     h += '<td class="' + C.td + '">' + (c.email ? trunc(c.email, "max-w-[210px]") : dash()) + "</td>";
     h += '<td class="' + C.td + '">' + badge(c.optin) + "</td>";
@@ -2429,6 +2441,103 @@
     ED7 = null; open7 = false;
     applyList(a.one ? S.applied.filter(function (r, j) { return j !== a.i; }) : []);
   });
+
+  /* =====================================================================
+     Quick tour: "What's new" walks through the new columns, contact
+     history and adding contacts. Opens by itself on the first visit.
+     ===================================================================== */
+  var TOUR = [
+    { title: "What's new in Manage Contacts", text: "A quick look at filters, the new columns, contact history and adding contacts. It takes about a minute." },
+    { filters: true, title: "Filter contacts", text: function () { return filterV === "8"
+        ? "Click Create filter, add your conditions, then Apply filter. You can add up to 25 filters. Click a chip to edit it, or \u2715 to remove it."
+        : "Pick a field, a condition and a value, then Apply filter. You can add multiple filters, up to 25. Click a chip to edit it, or \u2715 to remove it."; } },
+    { col: "WHATSAPP BSUID", title: "WhatsApp BSUID", text: "New column. The WhatsApp ID for each contact. If they have one on more of your numbers, you'll see +2, +3 next to it." },
+    { col: "SOURCE", title: "Source", text: "New column. Shows where each contact came from, like Manual entry, Imported, API or Chat. You can filter by it too." },
+    { col: "CHANNEL", title: "Channel", text: "New column. Shows the channels each contact has reached you on. Filter by it to find, say, everyone on WhatsApp." },
+    { pane: true, title: "Contact history", text: "Open any contact and go to History. You'll see when it was created, its source, and any contacts merged into it." },
+    { add: true, title: "Add contacts", text: "Use Add Contact to add one contact by hand, or Import contacts from a .xlsx or .csv file." }
+  ];
+  var TI = -1;
+  function tourTarget(st) {
+    if (st.filters) return $("#filters");
+    if (st.col) return $('#tablearea th[data-newcol="' + st.col + '"]');
+    if (st.pane) return $("#pane");
+    if (st.add) return $("#tour-add-area");
+    return null;
+  }
+  function tourEnter(st) {
+    if (st.pane) { S.openId = "6LMVPG"; S.tab = "history"; S.editing = false; renderList(); }
+    else if (S.openId) { S.openId = null; S.editing = false; renderList(); }
+    var open = $('#head-actions [data-popover][data-tour-open]');
+    if (open && !st.add) { open.removeAttribute("data-tour-open"); var tr0 = open.querySelector("[data-popover-trigger]"); if (tr0.getAttribute("aria-expanded") === "true") tr0.click(); }
+    if (st.col) { var th = tourTarget(st); if (th) th.scrollIntoView({ block: "nearest", inline: "center" }); }
+    if (st.add) {
+      var trig = [].filter.call(document.querySelectorAll("#head-actions [data-popover-trigger]"), function (b) { return b.textContent.indexOf("Add Contact") > -1; })[0];
+      if (trig) { var pop = trig.closest("[data-popover]"); pop.setAttribute("data-tour-open", ""); if (trig.getAttribute("aria-expanded") !== "true") trig.click(); pop.id = "tour-add-area"; }
+    }
+  }
+  function tourPlace() {
+    var st = TOUR[TI]; if (!st) return;
+    var spot = $("#tour-spot"), card = $("#tour-card"), el = tourTarget(st);
+    var r = null;
+    if (el) {
+      r = el.getBoundingClientRect();
+      if (st.add) { var menu = el.querySelector("[data-popover-content]"); if (menu && !menu.hidden) { var m = menu.getBoundingClientRect(); r = { left: Math.min(r.left, m.left), top: r.top, right: Math.max(r.right, m.right), bottom: Math.max(r.bottom, m.bottom) }; } }
+      if (st.col) { var box = $("#tablearea > div.overflow-auto").getBoundingClientRect(); r = { left: Math.max(r.left, box.left), top: r.top, right: Math.min(r.right, box.right), bottom: Math.min(box.bottom, r.top + 220) }; }
+    }
+    if (!r) { spot.style.cssText = "left:50%;top:40%;width:0;height:0"; }
+    else { var pad = 6; spot.style.cssText = "left:" + (r.left - pad) + "px;top:" + (r.top - pad) + "px;width:" + (r.right - r.left + pad * 2) + "px;height:" + (r.bottom - r.top + pad * 2) + "px"; }
+    var cw = card.offsetWidth, ch = card.offsetHeight, vw = window.innerWidth, vh = window.innerHeight, x, y;
+    if (!r) { x = (vw - cw) / 2; y = (vh - ch) / 2; }
+    else if (st.pane) { x = r.left - cw - 16; y = r.top + 60; if (x < 12) { x = r.left + 16; } }
+    else { x = Math.min(Math.max(12, r.left), vw - cw - 12); y = r.bottom + 14; if (y + ch > vh - 12) y = Math.max(12, r.top - ch - 14); }
+    card.style.left = Math.round(x) + "px"; card.style.top = Math.round(Math.max(12, Math.min(y, vh - ch - 12))) + "px";
+  }
+  function tourShow(i) {
+    TI = i; var st = TOUR[i], last = i === TOUR.length - 1;
+    tourEnter(st);
+    $("#tour-card").innerHTML =
+      '<div class="flex items-start justify-between gap-3"><h2 id="tour-title" class="m-0 text-base font-semibold text-semantic-text-primary">' + st.title + '</h2>' +
+      '<button type="button" data-tour="close" aria-label="Close tour" class="-mr-1 -mt-1 flex size-7 shrink-0 items-center justify-center rounded text-semantic-text-muted hover:bg-semantic-bg-ui hover:text-semantic-text-primary"><i data-lucide="x" class="size-4" aria-hidden="true"></i></button></div>' +
+      '<p class="m-0 mt-1.5 text-sm leading-normal text-semantic-text-secondary">' + (typeof st.text === "function" ? st.text() : st.text) + "</p>" +
+      '<div class="mt-4 flex items-center gap-2">' + (i ? '<span class="mr-auto text-xs text-semantic-text-muted">' + i + " of " + (TOUR.length - 1) + "</span>" : '<span class="mr-auto"></span>') +
+      (i ? B("ghost", "Back", { size: "sm", attrs: 'data-tour="back"' }) : B("ghost", "Skip", { size: "sm", attrs: 'data-tour="close"' })) +
+      B("default", i === 0 ? "Start tour" : last ? "Done" : "Next", { size: "sm", attrs: 'data-tour="' + (last ? "close" : "next") + '"' }) + "</div>";
+    icons();
+    setTimeout(tourPlace, 30); setTimeout(tourPlace, 200);
+    var go = $('#tour-card [data-tour="next"], #tour-card [data-tour="close"]:not([aria-label])'); if (go) go.focus({ preventScroll: true });
+  }
+  function tourStart() {
+    if (!$("#tour-layer")) {
+      document.body.insertAdjacentHTML("beforeend", '<div id="tour-layer" class="fixed inset-0 z-[10001]">' +
+        '<div id="tour-spot" class="pointer-events-none fixed rounded-lg shadow-[0_0_0_9999px_rgba(0,0,0,0.45)] transition-all duration-200"></div>' +
+        '<div id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" class="fixed w-[320px] rounded-lg border border-solid border-semantic-border-layout bg-semantic-bg-primary p-4 shadow-lg"></div></div>');
+    }
+    $("#tour-layer").hidden = false;
+    tourShow(0);
+  }
+  function tourEnd() {
+    TI = -1; $("#tour-layer").hidden = true;
+    try { localStorage.setItem("mc-tour-seen", "1"); } catch (e) {}
+    var open = $('#head-actions [data-popover][data-tour-open]');
+    if (open) { open.removeAttribute("data-tour-open"); var tr0 = open.querySelector("[data-popover-trigger]"); if (tr0.getAttribute("aria-expanded") === "true") tr0.click(); }
+    if (S.openId) { S.openId = null; S.editing = false; renderList(); }
+    var b = $("#tour-btn"); if (b) b.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("#tour-btn")) { tourStart(); return; }
+    var t = e.target.closest("[data-tour]"); if (!t) return;
+    var a = t.getAttribute("data-tour");
+    if (a === "next") tourShow(TI + 1); else if (a === "back") tourShow(TI - 1); else tourEnd();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (TI < 0) return;
+    if (e.key === "Escape") { e.stopPropagation(); tourEnd(); }
+    else if (e.key === "ArrowRight" && TI < TOUR.length - 1) tourShow(TI + 1);
+    else if (e.key === "ArrowLeft" && TI > 0) tourShow(TI - 1);
+  }, true);
+  window.addEventListener("resize", function () { if (TI > -1) tourPlace(); });
+  setTimeout(function () { var seen = "1"; try { seen = localStorage.getItem("mc-tour-seen"); } catch (e) {} if (!seen && S.view === "list") tourStart(); }, 900);
 
   protoBar(); paneSwitch(); filterSwitch(); renderAll();
 
