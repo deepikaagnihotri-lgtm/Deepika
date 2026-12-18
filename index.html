@@ -690,6 +690,7 @@
   function fresh() { return { total: TOTAL0, view: "list", filters: [{ f: "", c: "", v: "" }], applied: [], search: "", sel: {}, allMatching: false, hidden: false, openId: null, editing: false, tab: "info", canExport: true, canDelete: true, cols: { wa: true, ig: true, fb: true } }; }
   S = fresh();
 
+  var MAXF = 25; /* most filters a user can apply at once */
   var FIELDS = [
     { v: "name", t: "Name", kind: "text" }, { v: "phone", t: "Phone number", kind: "text" },
     { v: "optin", t: "Marketing opt in", kind: "enum", opts: [{ v: "Yes", t: "Yes" }, { v: "No", t: "No" }, { v: "Not set", t: "Not set" }] },
@@ -792,8 +793,8 @@
           '<div class="pt-[3px]">' + IB("ghost", "trash-2", "Remove filter", { attrs: 'data-del="' + i + '"' }) + "</div></div>";
       });
       h += '<div class="flex flex-wrap items-center justify-between gap-2 pt-1"><div class="flex items-center gap-3">' +
-        B("dashed", "Add", { icon: "plus", attrs: 'data-act="add-filter"' + (S.filters.length >= 10 ? " disabled" : "") }) +
-        '<span class="text-sm text-semantic-text-muted">' + (S.filters.length >= 10 ? "You can add up to 10 filters" : "Filters combine with AND") + "</span></div>" +
+        B("dashed", "Add", { icon: "plus", attrs: 'data-act="add-filter"' + (S.filters.length >= MAXF ? " disabled" : "") }) +
+        '<span class="text-sm text-semantic-text-muted">' + (S.filters.length >= MAXF ? "You can add up to 25 filters" : "Filters combine with AND") + "</span></div>" +
         '<div class="flex items-center gap-2"><span id="hint" class="text-sm text-semantic-text-muted"></span>' + B("outline", "Clear filters", { attrs: 'id="btn-clear"' }) + B("default", "Apply filters", { attrs: 'id="btn-apply"' }) + "</div></div></div>";
     }
     el.innerHTML = h + "</div>";
@@ -1047,7 +1048,7 @@
     if (act) {
       var a = act.getAttribute("data-act"), rid = act.getAttribute("data-id");
       if (a === "toggle-filters") { S.hidden = !S.hidden; renderFilters(); icons(); }
-      else if (a === "add-filter") { if (S.filters.length < 10) S.filters.push({ f: "", c: "", v: "" }); renderFilters(); icons(); }
+      else if (a === "add-filter") { if (S.filters.length < MAXF) S.filters.push({ f: "", c: "", v: "" }); renderFilters(); icons(); }
       else if (a === "select-all-matching") { S.allMatching = true; renderList(); }
       else if (a === "clear-sel") { S.sel = {}; S.allMatching = false; renderList(); }
       else if (a === "delete-selected") { var n = S.allMatching ? Y() : selIds().length; askDelete(S.allMatching ? rows().map(function (c) { return c.id; }) : selIds(), n); }
@@ -1605,7 +1606,7 @@
     }).join("");
     document.body.insertAdjacentHTML("beforeend", '<div id="fx-drawer" class="fixed inset-0 z-[10000] flex justify-end"><div data-fx="drawer-close" class="absolute inset-0 bg-black/40"></div><div role="dialog" aria-modal="true" aria-label="Filters" class="relative flex h-full w-[360px] max-w-full flex-col bg-semantic-bg-primary shadow-md">' +
       '<div class="flex h-14 shrink-0 items-center justify-between border-b border-solid border-semantic-border-layout px-4"><span class="text-base font-semibold text-semantic-text-primary">Filters</span>' + IB("ghost", "x", "Close filters", { attrs: 'data-fx="drawer-close"' }) + "</div>" +
-      '<div class="flex flex-1 flex-col gap-3 overflow-y-auto p-4">' + body + '<div class="flex items-center gap-3">' + B("dashed", "Add", { size: "sm", icon: "plus", attrs: 'data-fx="drow-add"' + (d.length >= 10 ? " disabled" : "") }) + '<span class="text-xs text-semantic-text-muted">Filters combine with AND</span></div></div>' +
+      '<div class="flex flex-1 flex-col gap-3 overflow-y-auto p-4">' + body + '<div class="flex items-center gap-3">' + B("dashed", "Add", { size: "sm", icon: "plus", attrs: 'data-fx="drow-add"' + (d.length >= MAXF ? " disabled" : "") }) + '<span class="text-xs text-semantic-text-muted">Filters combine with AND</span></div></div>' +
       '<div class="flex shrink-0 gap-3 border-t border-solid border-semantic-border-layout px-4 py-3">' + B("outline", "Clear all", { cls: "flex-1", attrs: 'data-fx="drawer-clear"' }) + B("default", "Show " + fmt(matchCount(done)) + " contacts", { cls: "flex-1", attrs: 'id="fx-show" data-fx="drawer-apply"' }) + "</div></div></div>");
     icons();
   }
@@ -1722,12 +1723,12 @@
     var rest = S.applied.slice(4);
     if (rest.length) h += andW + '<div class="relative inline-block"><button type="button" data-fx="more" aria-expanded="' + (FX.open === "more") + '" class="inline-flex h-8 items-center gap-1 rounded border border-solid border-semantic-border-layout px-3 text-sm font-semibold text-semantic-text-primary hover:bg-semantic-bg-ui">More (' + rest.length + ')<i data-lucide="chevron-down" class="size-4" aria-hidden="true"></i></button>' +
       (FX.open === "more" ? '<div data-fxpop class="' + POP + ' flex w-max max-w-[340px] flex-col items-start gap-2 p-3">' + rest.map(function (r, j) { return tagChip(r, j + 4); }).join(andW) + "</div>" : "") + "</div>";
-    if (filterV === "4" && S.applied.length < 10) h += B("dashed", "AND", { size: "sm", icon: "plus", attrs: 'data-fx="create" title="Add another filter"' });
+    if (filterV === "4" && S.applied.length < MAXF) h += B("dashed", "AND", { size: "sm", icon: "plus", attrs: 'data-fx="create" title="Add another filter"' });
     return h + "</div>";
   }
   var fieldSelect = function (r) { return '<select data-fd="f" data-k="pop" aria-label="Filter" class="' + NATIVE + '"><option value="" disabled hidden' + (r.f ? "" : " selected") + '>Select filter</option>' + FIELDS.map(function (f) { return '<option value="' + f.v + '"' + (f.v === r.f ? " selected" : "") + ">" + f.t + "</option>"; }).join("") + "</select>"; };
   var removeAll = function () { return S.applied.length ? B("outline", "Remove filters", { icon: "x", attrs: 'data-fx="clear"', cls: "!text-semantic-error-primary" }) : ""; };
-  var applyBtn = function (label) { return B("default", label, { attrs: 'data-fx="apply-pop"' + (complete(FX.draft) && (FX.idx > -1 || S.applied.length < 10) ? "" : " disabled") }); };
+  var applyBtn = function (label) { return B("default", label, { attrs: 'data-fx="apply-pop"' + (complete(FX.draft) && (FX.idx > -1 || S.applied.length < MAXF) ? "" : " disabled") }); };
 
   renderFilters = function () {
     if (!own45()) { renderFiltersBefore45(); return; }
@@ -1740,11 +1741,11 @@
       var open = FX.open === "create" || editing;
       right += '<div class="relative inline-block">' + B("outline", "Create filters", { icon: "sliders-horizontal", attrs: 'data-fx="create" aria-expanded="' + open + '"' }) +
         (open ? '<div data-fxpop class="absolute right-0 top-full z-[9999] mt-1 flex w-[300px] flex-col gap-2 rounded-lg border border-solid border-semantic-border-layout bg-semantic-bg-primary p-3 text-start shadow-md"><div class="flex items-center gap-2">' + (!editing && S.applied.length ? '<span class="rounded bg-semantic-bg-ui px-1.5 py-0.5 text-xs font-semibold text-semantic-text-secondary">AND</span>' : "") + '<span class="text-sm font-semibold text-semantic-text-secondary">' + (editing ? "Edit filter" : S.applied.length ? "Add another filter" : "New filter") + "</span></div>" + (!editing && S.applied.length ? '<span class="text-xs text-semantic-text-muted">Contacts must match all ' + (S.applied.length + 1) + " filters.</span>" : "") + fieldSelect(FX.draft) + controls(FX.draft, "pop") +
-          (S.applied.length >= 10 && !editing ? '<span class="text-xs text-semantic-text-muted">You can add up to 10 filters</span>' : "") +
+          (S.applied.length >= MAXF && !editing ? '<span class="text-xs text-semantic-text-muted">You can add up to 25 filters</span>' : "") +
           '<div class="flex justify-end gap-2 pt-1">' + B("ghost", "Cancel", { attrs: 'data-fx="close"' }) + applyBtn(editing ? "Save" : "Add filter") + "</div></div>" : "") + "</div>";
     } else {
       right += B("outline", show5 ? "Hide filter" : "Show filter", { icon: "sliders-horizontal", attrs: 'data-fx="toggle5" aria-expanded="' + show5 + '"' });
-      if (show5 || editing) builder = '<div data-fxpop class="flex flex-wrap items-center gap-2"><div class="w-[220px]">' + fieldSelect(FX.draft) + '</div><div class="grid w-[460px] max-w-full grid-cols-2 gap-2">' + controls(FX.draft, "pop") + "</div>" + applyBtn(editing ? "Save" : "Apply") + (S.applied.length >= 10 && !editing ? '<span class="text-xs text-semantic-text-muted">You can add up to 10 filters</span>' : "") + "</div>";
+      if (show5 || editing) builder = '<div data-fxpop class="flex flex-wrap items-center gap-2"><div class="w-[220px]">' + fieldSelect(FX.draft) + '</div><div class="grid w-[460px] max-w-full grid-cols-2 gap-2">' + controls(FX.draft, "pop") + "</div>" + applyBtn(editing ? "Save" : "Apply") + (S.applied.length >= MAXF && !editing ? '<span class="text-xs text-semantic-text-muted">You can add up to 25 filters</span>' : "") + "</div>";
     }
     el.innerHTML = '<div class="flex flex-wrap items-start justify-between gap-2"><div class="flex min-w-0 flex-1 flex-col gap-2">' + builder + chipRow() + '</div><div class="ml-auto flex items-center gap-2">' + right + "</div></div>";
   };
@@ -1804,7 +1805,7 @@
     if (rest.length) chips += '<div class="relative inline-block shrink-0"><button type="button" data-fx="more" aria-expanded="' + (FX.open === "more") + '" class="' + CHIP + ' whitespace-nowrap border-semantic-border-layout px-3 font-semibold text-semantic-text-primary hover:bg-semantic-bg-ui">' + (max ? "+" + rest.length + " more" : n + (n === 1 ? " filter" : " filters")) + '<i data-lucide="chevron-down" class="size-4" aria-hidden="true"></i></button>' +
       (FX.open === "more" ? '<div data-fxpop class="' + POP + ' flex w-max max-w-[340px] flex-col items-start gap-2 p-3">' + rest.map(function (r, j) { return chip(r, j + max, true); }).join("") + "</div>" : "") + "</div>";
     count.insertAdjacentHTML("afterend", '<div class="flex min-w-0 flex-1 items-center gap-2 [&>span]:min-w-0">' + chips + (n ? '<span class="shrink-0 whitespace-nowrap">' + clearLink() + "</span>" : "") + "</div>");
-    row.insertAdjacentHTML("beforeend", '<div class="relative inline-block shrink-0">' + B("outline", "Add filter", { size: "sm", icon: "plus", attrs: 'data-fx="open-fields"' + (n >= 10 ? ' disabled title="You can add up to 10 filters"' : "") }) + editorPop().replace("left-0", "right-0") + "</div>");
+    row.insertAdjacentHTML("beforeend", '<div class="relative inline-block shrink-0">' + B("outline", "Add filter", { size: "sm", icon: "plus", attrs: 'data-fx="open-fields"' + (n >= MAXF ? ' disabled title="You can add up to 25 filters"' : "") }) + editorPop().replace("left-0", "right-0") + "</div>");
   };
 
   /* =====================================================================
@@ -1837,12 +1838,12 @@
         '<div class="w-[170px]">' + fieldSelect(r).replace('data-fd="f" data-k="pop"', 'data-f5="f" data-i5="' + i + '"') + "</div>" +
         '<div class="grid w-[300px] max-w-full grid-cols-2 gap-2">' + controls(r, i).split('data-fd="').join('data-i5="' + i + '" data-f5="') + "</div>" +
         (R5.length > 1 || r.f ? IB("ghost", "x", "Remove this filter", { size: "sm", attrs: 'data-r5="del" data-i5="' + i + '"' }) : "");
-      if (last) h += B("dashed", "AND", { size: "sm", icon: "plus", attrs: 'data-r5="and" title="Add another filter"' + (R5.length >= 10 ? " disabled" : "") }) +
+      if (last) h += B("dashed", "AND", { size: "sm", icon: "plus", attrs: 'data-r5="and" title="Add another filter"' + (R5.length >= MAXF ? " disabled" : "") }) +
         B("default", "Apply", { size: "sm", attrs: 'data-r5="apply"' + (canApply5() ? "" : " disabled") }) +
         B("link", "Clear all", { size: "sm", attrs: 'data-r5="clear"' + (S.applied.length || R5.some(function (x) { return x.f; }) ? "" : " disabled"), cls: "!px-1" });
       return h + "</div>";
-    }).join("") + (filterV === "6" ? '<div class="flex items-center gap-2"><div class="flex shrink-0 pl-1">' + B("dashed", "AND", { size: "sm", icon: "plus", attrs: 'data-r5="and" title="Add another filter"' + (R5.length >= 10 ? " disabled" : "") }).replace('class="', 'class="!px-2 whitespace-nowrap ') + "</div>" + B("default", "Apply", { size: "sm", attrs: 'data-r5="apply"' + (canApply5() ? "" : " disabled") }).replace('class="', 'class="ml-3 ') + "</div>" : "") +
-      (R5.length >= 10 ? '<span class="pl-[60px] text-xs text-semantic-text-muted">You can add up to 10 filters</span>' : "") + "</div>";
+    }).join("") + (filterV === "6" ? '<div class="flex items-center gap-2"><div class="flex shrink-0 pl-1">' + B("dashed", "AND", { size: "sm", icon: "plus", attrs: 'data-r5="and" title="Add another filter"' + (R5.length >= MAXF ? " disabled" : "") }).replace('class="', 'class="!px-2 whitespace-nowrap ') + "</div>" + B("default", "Apply", { size: "sm", attrs: 'data-r5="apply"' + (canApply5() ? "" : " disabled") }).replace('class="', 'class="ml-3 ') + "</div>" : "") +
+      (R5.length >= MAXF ? '<span class="pl-[60px] text-xs text-semantic-text-muted">You can add up to 25 filters</span>' : "") + "</div>";
   }
   function chips5() {
     if (!S.applied.length) return "";
@@ -1868,7 +1869,7 @@
     var a = t.getAttribute("data-r5"), i = +t.getAttribute("data-i5");
     if (a === "toggle") { show5 = !show5; redraw5(); }
     else if (a === "open") { show5 = true; redraw5(); }
-    else if (a === "and") { if (R5.length < 10) R5.push(blank()); redraw5(); var next = $('[data-row5="' + (R5.length - 1) + '"] select'); if (next) next.focus(); }
+    else if (a === "and") { if (R5.length < MAXF) R5.push(blank()); redraw5(); var next = $('[data-row5="' + (R5.length - 1) + '"] select'); if (next) next.focus(); }
     else if (a === "del") { R5.splice(i, 1); if (!R5.length) R5.push(blank()); redraw5(); }
     else if (a === "apply") apply5();
     else if (a === "clear") { R5 = null; applyList([]); }
@@ -1959,7 +1960,7 @@
   });
   function inputLine7() {
     var n = S.applied.length, editing = E7 > -1;
-    if (n >= 10 && !editing) return '<span class="text-xs text-semantic-text-muted">You can add up to 10 filters. Remove one to add another.</span>';
+    if (n >= MAXF && !editing) return '<span class="text-xs text-semantic-text-muted">You can add up to 25 filters. Remove one to add another.</span>';
     var field = fieldSelect(D7).replace('data-fd="f" data-k="pop"', 'data-f7="f"');
     var below = !n ? '<p class="m-0 mt-1.5 text-xs text-semantic-text-muted">You can add multiple filters.</p>' : "";
     return '<div class="flex flex-wrap items-center gap-2">' +
@@ -2045,7 +2046,7 @@
   function add7() {
     if (!D7 || !complete(D7)) return;
     var list = S.applied.map(copyRow);
-    if (E7 > -1) list[E7] = copyRow(D7); else if (list.length < 10) list.push(copyRow(D7));
+    if (E7 > -1) list[E7] = copyRow(D7); else if (list.length < MAXF) list.push(copyRow(D7));
     reset7(); applyList(list); focus7();
   }
   document.addEventListener("click", function (e) {
@@ -2152,7 +2153,7 @@
     return '<div data-pop9 role="dialog" aria-label="Filter contacts" class="absolute right-0 top-full z-[9999] mt-2 w-[620px] max-w-[90vw] rounded-lg border border-solid border-semantic-border-layout bg-semantic-bg-primary text-start shadow-lg">' +
       '<div class="flex max-h-[320px] flex-col gap-2 overflow-y-auto p-3">' + rowsHtml + "</div>" +
       '<div class="flex items-center justify-between gap-2 border-t border-solid border-semantic-border-layout px-3 py-2">' +
-      (P9.length >= 10 ? '<span class="text-xs text-semantic-text-muted">You can add up to 10 filters</span>' : B("ghost", "New filter", { size: "sm", icon: "plus", attrs: 'data-r9="new"' })) +
+      (P9.length >= MAXF ? '<span class="text-xs text-semantic-text-muted">You can add up to 25 filters</span>' : B("ghost", "New filter", { size: "sm", icon: "plus", attrs: 'data-r9="new"' })) +
       '<div class="flex items-center gap-2">' + B("outline", "Reset", { size: "sm", attrs: 'data-r9="reset"' }) + B("default", "Apply filter", { size: "sm", attrs: 'data-r9="apply"' + (canApply9() ? "" : " disabled") }) + "</div></div></div>";
   }
   var renderFiltersBeforePopup = renderFilters;
@@ -2233,7 +2234,7 @@
       '<div class="flex items-center justify-between gap-2 px-3 pt-2"><span class="text-sm font-semibold text-semantic-text-secondary">All contacts</span>' + B("ghost", "Hide filter", { size: "sm", icon: "chevrons-up", attrs: 'data-r10="toggle" aria-expanded="true"' }) + "</div>" +
       '<div class="flex max-h-[220px] flex-col gap-2 overflow-y-auto px-3 py-2">' + rowsHtml + "</div>" +
       '<div class="flex items-center justify-between gap-2 px-3 pb-2"><div class="pl-[48px]">' +
-      (M10.length >= 10 ? '<span class="text-xs text-semantic-text-muted">You can add up to 10 filters</span>' : B("ghost", "Filter", { size: "sm", icon: "plus", attrs: 'data-r10="add"' })) +
+      (M10.length >= MAXF ? '<span class="text-xs text-semantic-text-muted">You can add up to 25 filters</span>' : B("ghost", "Filter", { size: "sm", icon: "plus", attrs: 'data-r10="add"' })) +
       '</div><div class="flex items-center gap-3">' + B("link", "Clear all", { size: "sm", attrs: 'data-r10="clear"', cls: "!px-1" }) + B("default", "Apply filters", { size: "sm", attrs: 'data-r10="apply"' + (canApply10() ? "" : " disabled") }) + "</div></div></div>";
   }
   var renderFiltersBeforePanel = renderFilters;
@@ -2263,7 +2264,7 @@
     var t = e.target.closest("[data-r10]"); if (!t || t.disabled) return;
     var a = t.getAttribute("data-r10"), i = +t.getAttribute("data-i10");
     if (a === "toggle") { show10 = !show10; redraw10(); }
-    else if (a === "add") { if (M10.length < 10) M10.push(blank()); redraw10(); var next = $('[data-row10="' + (M10.length - 1) + '"] select'); if (next) next.focus({ preventScroll: true }); }
+    else if (a === "add") { if (M10.length < MAXF) M10.push(blank()); redraw10(); var next = $('[data-row10="' + (M10.length - 1) + '"] select'); if (next) next.focus({ preventScroll: true }); }
     else if (a === "del") { M10.splice(i, 1); if (!M10.length) M10.push(blank()); redraw10(); }
     else if (a === "clear") { M10 = [blank()]; commit10(); redraw10(); }
     else if (a === "apply") { commit10(); redraw10(); }
@@ -2320,7 +2321,7 @@
   var P4 = null;
   function rows4() { return P4.filter(function (r) { return r.f; }); }
   function canAdd4() { var r = rows4(); return r.length > 0 && r.every(complete) && S.applied.length + r.length <= 10; }
-  function lastDone4() { var last = P4[P4.length - 1]; return complete(last) && S.applied.length + P4.length < 10; }
+  function lastDone4() { var last = P4[P4.length - 1]; return complete(last) && S.applied.length + P4.length < MAXF; }
   function form4() {
     var h = '<div data-fxpop class="absolute right-0 top-full z-[9999] mt-1 flex w-[320px] flex-col rounded-lg border border-solid border-semantic-border-layout bg-semantic-bg-primary text-start shadow-md">' +
       '<div id="form4" class="flex max-h-[360px] flex-col gap-2 overflow-y-auto p-3"><span class="text-sm font-semibold text-semantic-text-secondary">' + (P4.length > 1 ? "New filters" : "New filter") + "</span>";
@@ -2332,7 +2333,7 @@
     });
     h += '<div class="pt-1">' + B("ghost", "AND", { size: "sm", icon: "plus", attrs: 'data-r4="and" title="Add another filter"' + (lastDone4() ? "" : " disabled"), cls: "!px-1" }) + "</div></div>" +
       '<div class="flex items-center justify-end gap-2 border-t border-solid border-semantic-border-layout px-3 py-2">' +
-      (S.applied.length + P4.length > 10 ? '<span class="mr-auto text-xs text-semantic-text-muted">Up to 10 filters</span>' : "") +
+      (S.applied.length + P4.length > MAXF ? '<span class="mr-auto text-xs text-semantic-text-muted">Up to 25 filters</span>' : "") +
       B("ghost", "Cancel", { size: "sm", attrs: 'data-fx="close"' }) +
       B("default", rows4().length > 1 ? "Add " + rows4().length + " filters" : "Add filter", { size: "sm", attrs: 'data-r4="apply"' + (canAdd4() ? "" : " disabled") }) + "</div></div>";
     return h;
