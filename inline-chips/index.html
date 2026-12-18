@@ -692,10 +692,11 @@
   S = fresh();
 
   var FIELDS = [
-    { v: "name", t: "Name", kind: "text" }, { v: "phone", t: "Phone number", kind: "text" }, { v: "bsuid", t: "WhatsApp BSUID", kind: "text" }, { v: "p:wa", t: "WhatsApp username", kind: "text" }, { v: "p:ig", t: "Instagram username", kind: "text" }, { v: "p:fb", t: "Facebook profile", kind: "text" }, { v: "email", t: "Email ID", kind: "text" },
+    { v: "name", t: "Name", kind: "text" }, { v: "phone", t: "Phone number", kind: "text" },
     { v: "optin", t: "Marketing opt in", kind: "enum", opts: [{ v: "Yes", t: "Yes" }, { v: "No", t: "No" }, { v: "Not set", t: "Not set" }] },
     { v: "source", t: "Source", kind: "enum", opts: ["Manual Entry", "Imported", "Campaigns", "API", "Chat", "Incoming call", "Instagram", "Facebook"].map(function (x) { return { v: x, t: x }; }) },
     { v: "channel", t: "Channel", kind: "enum", opts: [{ v: "WhatsApp", t: "WhatsApp" }, { v: "Call", t: "Call" }, { v: "Facebook", t: "Facebook" }, { v: "Instagram", t: "Instagram" }] },
+    { v: "bsuid", t: "WhatsApp BSUID", kind: "text" }, { v: "p:wa", t: "WhatsApp username", kind: "text" }, { v: "p:ig", t: "Instagram username", kind: "text" }, { v: "p:fb", t: "Facebook profile", kind: "text" }, { v: "email", t: "Email ID", kind: "text" },
     { v: "fbm", t: "FBM ID", kind: "enum", opts: Object.keys(FBMS).map(function (k) { return { v: k, t: k + " · " + FBMS[k] }; }) }
   ];
   var CT = { is: "is", isnot: "is not", contains: "contains", notcontains: "not contains", set: "is set", notset: "is not set" };
