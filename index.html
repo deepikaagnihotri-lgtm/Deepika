@@ -260,6 +260,14 @@
   /* filters: the next field to fill gets the focus look (1px border) */
   #filters .nudge { border-color: var(--semantic-border-focus) !important; box-shadow: none !important; }
 </style>
+<style>
+  /* contacts table: first three columns (checkbox, Name, Phone number) are frozen */
+  #tablearea td.fz, #tablearea th.fz { position: sticky; z-index: 1; background-color: var(--semantic-bg-primary); }
+  #tablearea th.fz { background-color: var(--color-neutral-100); z-index: 2; }
+  #tablearea tr:hover > td.fz { background-color: #FDFDFD; }
+  #tablearea tr[data-state="selected"] > td.fz { background-color: var(--semantic-bg-ui); }
+  #tablearea .fz-last { box-shadow: inset -1px 0 0 var(--semantic-border-layout); }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ig-grad" gradientUnits="userSpaceOnUse" x1="2" y1="22" x2="22" y2="2"><stop offset="0%" stop-color="#FEDA75"/><stop offset="30%" stop-color="#FA7E1E"/><stop offset="55%" stop-color="#D62976"/><stop offset="80%" stop-color="#962FBF"/><stop offset="100%" stop-color="#4F5BD5"/></linearGradient></defs></svg>
@@ -2078,7 +2086,21 @@
     box.hidden = !box.textContent.trim();
   };
 
+  function freezeCols() {
+    var t = $("#tablearea table"); if (!t || !t.rows.length) return;
+    var head = t.rows[0].cells; if (head.length < 4) return;
+    var left = [0, head[0].offsetWidth, head[0].offsetWidth + head[1].offsetWidth];
+    [].forEach.call(t.rows, function (row) {
+      if (row.cells.length < 4) return; /* empty states and messages span the whole row */
+      for (var k = 0; k < 3; k++) {
+        var c = row.cells[k];
+        c.classList.add("fz"); c.classList.toggle("fz-last", k === 2);
+        c.style.left = left[k] + "px";
+      }
+    });
+  }
   function fitTable() {
+    freezeCols();
     var box = $("#tablearea > div.overflow-auto"), main = $("main"), foot = $("#count-footer");
     if (!box || !main || !box.offsetParent) return;
     var top = box.getBoundingClientRect().top + main.scrollTop;
