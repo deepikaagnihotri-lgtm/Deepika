@@ -268,6 +268,11 @@
   #tablearea tr[data-state="selected"] > td.fz { background-color: var(--semantic-bg-ui); }
   #tablearea .fz-last { box-shadow: inset -1px 0 0 var(--semantic-border-layout); }
 </style>
+<style>
+  /* header row: search, Send Campaign, Add Contact and the more button are all 42px tall */
+  #head-actions > .relative > button { height: 42px; }
+  #head-actions > .relative > button[aria-label="More actions"] { width: 42px; }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ig-grad" gradientUnits="userSpaceOnUse" x1="2" y1="22" x2="22" y2="2"><stop offset="0%" stop-color="#FEDA75"/><stop offset="30%" stop-color="#FA7E1E"/><stop offset="55%" stop-color="#D62976"/><stop offset="80%" stop-color="#962FBF"/><stop offset="100%" stop-color="#4F5BD5"/></linearGradient></defs></svg>

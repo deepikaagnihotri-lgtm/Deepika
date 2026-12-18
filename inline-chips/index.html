@@ -268,6 +268,11 @@
   #tablearea tr[data-state="selected"] > td.fz { background-color: var(--semantic-bg-ui); }
   #tablearea .fz-last { box-shadow: inset -1px 0 0 var(--semantic-border-layout); }
 </style>
+<style>
+  /* header row: search, Send Campaign, Add Contact and the more button are all 42px tall */
+  #head-actions > .relative > button { height: 42px; }
+  #head-actions > .relative > button[aria-label="More actions"] { width: 42px; }
+</style>
 <script>window.FILTER_ONLY = "7";</script>
 </head>
 <body>
