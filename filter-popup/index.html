@@ -2452,7 +2452,7 @@
      history and adding contacts. Opens by itself on the first visit.
      ===================================================================== */
   var TOUR = [
-    { title: "What's new in Manage Contacts", text: "A quick look at filters, the new columns, contact history and adding contacts. It takes about a minute." },
+    { title: "What's new in Manage Contacts", text: "A quick look at filters, the new columns, contact history and exporting contacts. It takes about a minute." },
     { filters: true, title: "Filter contacts", text: function () { return filterV === "8"
         ? "Click Create filter, add your conditions, then Apply filter. You can add up to 25 filters. Click a chip to edit it, or \u2715 to remove it."
         : "Pick a field, a condition and a value, then Apply filter. You can add multiple filters, up to 25. Click a chip to edit it, or \u2715 to remove it."; } },
@@ -2460,7 +2460,7 @@
     { col: "SOURCE", title: "Source", text: "New column. Shows where each contact came from, like Manual entry, Imported, API or Chat. You can filter by it too." },
     { col: "CHANNEL", title: "Channel", text: "New column. Shows the channels each contact has reached you on. Filter by it to find, say, everyone on WhatsApp." },
     { pane: true, title: "Contact history", text: "Open any contact and go to History. You'll see when it was created, its source, and any contacts merged into it." },
-    { add: true, title: "Add contacts", text: "Use Add Contact to add one contact by hand, or Import contacts from a .xlsx or .csv file." }
+    { add: true, title: "Export contacts", text: "Open \u22EE and pick Export Contacts. It exports what you're looking at: selected contacts, your filtered list, or everyone. Your files are kept in Export History to download." }
   ];
   var TI = -1;
   function tourTarget(st) {
@@ -2477,7 +2477,7 @@
     if (open && !st.add) { open.removeAttribute("data-tour-open"); var tr0 = open.querySelector("[data-popover-trigger]"); if (tr0.getAttribute("aria-expanded") === "true") tr0.click(); }
     if (st.col) { var th = tourTarget(st); if (th) th.scrollIntoView({ block: "nearest", inline: "center" }); }
     if (st.add) {
-      var trig = [].filter.call(document.querySelectorAll("#head-actions [data-popover-trigger]"), function (b) { return b.textContent.indexOf("Add Contact") > -1; })[0];
+      var trig = [].filter.call(document.querySelectorAll("#head-actions [data-popover-trigger]"), function (b) { return b.getAttribute("aria-label") === "More actions"; })[0];
       if (trig) { var pop = trig.closest("[data-popover]"); pop.setAttribute("data-tour-open", ""); if (trig.getAttribute("aria-expanded") !== "true") trig.click(); pop.id = "tour-add-area"; }
     }
   }
