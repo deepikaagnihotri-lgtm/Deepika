@@ -1568,6 +1568,11 @@
     S.sel = {}; S.allMatching = false; FX.open = null; FX.draft = null;
     renderAll();
   }
+  /* chip label with the filter name in bold, e.g. <b>Source:</b> API */
+  function chipHTML(r) {
+    var t = chipText(r), name = fieldOf(r.f).t, n = name.length + (t.charAt(name.length) === ":" ? 1 : 0);
+    return '<span class="font-semibold">' + esc(t.slice(0, n)) + "</span>" + esc(t.slice(n));
+  }
   function chipText(r) {
     var d = fieldOf(r.f), val = r.v;
     if (d.opts) d.opts.forEach(function (o) { if (o.v === r.v) val = o.t; });
@@ -1585,7 +1590,7 @@
   var chipOpens9 = false; /* Filter popup: a chip opens the popup on that filter's row */
   function chip(r, i, editable) {
     return '<span class="' + CHIP + ' border-semantic-border-layout bg-semantic-primary-surface pl-3 pr-1 text-semantic-text-primary">' +
-      (chipOpens9 ? editTip('<button type="button" data-r9="edit" data-i9="' + i + '" class="max-w-[260px] truncate rounded hover:underline">' + esc(chipText(r)) + "</button>", !!P9) : editable ? '<button type="button" data-fx="edit" data-i="' + i + '" class="max-w-[260px] truncate rounded hover:underline">' + esc(chipText(r)) + "</button>" : '<span class="max-w-[260px] truncate">' + esc(chipText(r)) + "</span>") +
+      (chipOpens9 ? editTip('<button type="button" data-r9="edit" data-i9="' + i + '" class="max-w-[260px] truncate rounded hover:underline">' + chipHTML(r) + "</button>", !!P9) : editable ? '<button type="button" data-fx="edit" data-i="' + i + '" class="max-w-[260px] truncate rounded hover:underline">' + chipHTML(r) + "</button>" : '<span class="max-w-[260px] truncate">' + chipHTML(r) + "</span>") +
       '<button type="button" data-fx="remove" data-i="' + i + '" aria-label="Remove filter ' + esc(chipText(r)) + '" class="flex size-6 items-center justify-center rounded-full text-semantic-text-muted hover:bg-semantic-bg-ui hover:text-semantic-text-primary"><i data-lucide="x" class="size-3.5" aria-hidden="true"></i></button></span>';
   }
   var clearLink = function () { return S.applied.length ? B("link", "Clear all", { size: "sm", attrs: 'data-fx="clear"', cls: "!px-1" }) : ""; };
@@ -1935,7 +1940,7 @@
   function reset7() { D7 = blank(); E7 = -1; }
   function chip7(r, i) {
     return '<span class="inline-flex h-8 items-center gap-1 rounded border border-solid pl-3 pr-1 text-sm text-semantic-text-primary ' + (i === E7 || (ED7 && ED7.i === i) ? "border-semantic-primary bg-semantic-primary-surface" : "border-transparent bg-semantic-bg-ui") + '">' +
-      editTip('<button type="button" data-r7="edit" data-i7="' + i + '" class="max-w-[260px] truncate rounded hover:underline">' + esc(chipText(r)) + "</button>", !!ED7) +
+      editTip('<button type="button" data-r7="edit" data-i7="' + i + '" class="max-w-[260px] truncate rounded hover:underline">' + chipHTML(r) + "</button>", !!ED7) +
       '<button type="button" data-r7="del" data-i7="' + i + '" aria-label="Remove filter ' + esc(chipText(r)) + '" class="flex size-6 items-center justify-center rounded text-semantic-text-muted hover:text-semantic-text-primary"><i data-lucide="x" class="size-3.5" aria-hidden="true"></i></button></span>';
   }
   /* Chips stay on one line. Whatever does not fit goes behind "+N more". */
